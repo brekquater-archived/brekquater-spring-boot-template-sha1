@@ -23,7 +23,7 @@
 
   <properties>
     <java.version>17</java.version>
-    <brekquater-api-starter.version>0.2.0</brekquater-api-starter.version>
+    <brekquater-api-starter.version>0.3.0</brekquater-api-starter.version>
     <jacoco.version>0.8.16</jacoco.version>
   </properties>
 

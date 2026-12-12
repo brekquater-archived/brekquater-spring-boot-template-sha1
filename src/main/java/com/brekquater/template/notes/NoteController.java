@@ -5,6 +5,7 @@ package com.brekquater.template.notes;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.headers.Header;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -14,10 +15,12 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import java.net.URI;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -43,6 +46,7 @@ import org.springframework.web.bind.annotation.RestController;
         mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ProblemDetail.class)))
 class NoteController {
 
+    private static final int MAXIMUM_PAGE = 10_000;
     private static final int MAXIMUM_PAGE_SIZE = 100;
     private static final int MAXIMUM_TITLE_LENGTH = 100;
     private static final int MAXIMUM_CONTENT_LENGTH = 2000;
@@ -56,16 +60,19 @@ class NoteController {
 
     @Operation(summary = "List notes, one page at a time")
     @GetMapping
-    List<Note> listNotes(
+    // Without it, the class-level @ApiResponse annotations leave the 200 out of the document.
+    @ResponseStatus(HttpStatus.OK)
+    NotePage listNotes(
             @Parameter(description = "The page to return, counted from 0")
-            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "0") @Min(0) @Max(MAXIMUM_PAGE) int page,
             @Parameter(description = "Notes per page")
             @RequestParam(defaultValue = "20") @Min(1) @Max(MAXIMUM_PAGE_SIZE) int size) {
-        return notes.page(page, size);
+        return new NotePage(notes.page(page, size));
     }
 
     @Operation(summary = "Find one note by its number")
     @GetMapping("/{id}")
+    @ResponseStatus(HttpStatus.OK)
     Note findNote(@Parameter(description = ID_DESCRIPTION) @PathVariable long id) {
         return notes.get(id);
     }
@@ -73,8 +80,10 @@ class NoteController {
     @Operation(summary = "Add a note")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    Note addNote(@Valid @RequestBody NewNote newNote) {
-        return notes.add(newNote.title(), newNote.content());
+    @ApiResponse(responseCode = "201", headers = @Header(name = "Location", schema = @Schema(type = "string")))
+    ResponseEntity<Note> addNote(@Valid @RequestBody NewNote newNote) {
+        Note note = notes.add(newNote.title(), newNote.content());
+        return ResponseEntity.created(URI.create("/notes/" + note.id())).body(note);
     }
 
     @Operation(summary = "Delete a note")
@@ -83,6 +92,10 @@ class NoteController {
     void deleteNote(@Parameter(description = ID_DESCRIPTION) @PathVariable long id) {
         notes.remove(id);
     }
+
+    /** One page of notes; an object, so that a total or a link can be added later without breaking clients. */
+    @Schema(example = "{\"items\": []}")
+    record NotePage(List<Note> items) {}
 
     /**
      * What a client sends to add a note.

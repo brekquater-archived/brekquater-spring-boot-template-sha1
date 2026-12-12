@@ -17,22 +17,22 @@ class NoteControllerTest {
 
     @Test
     void startsWithOneWelcomeNote() {
-        assertThat(controller.listNotes(0, 20)).extracting(Note::title).containsExactly("Welcome");
+        assertThat(controller.listNotes(0, 20).items()).extracting(Note::title).containsExactly("Welcome");
     }
 
     @Test
     void numbersNotesInTheOrderTheyAreAdded() {
-        Note second = controller.addNote(new NoteController.NewNote("Second", "Text"));
+        Note second = controller.addNote(new NoteController.NewNote("Second", "Text")).getBody();
 
         assertThat(second.id()).isEqualTo(2);
-        assertThat(controller.listNotes(0, 20)).extracting(Note::id).containsExactly(1L, 2L);
+        assertThat(controller.listNotes(0, 20).items()).extracting(Note::id).containsExactly(1L, 2L);
     }
 
     @Test
     void returnsOnlyTheRequestedPage() {
         controller.addNote(new NoteController.NewNote("Second", "Text"));
 
-        assertThat(controller.listNotes(1, 1)).extracting(Note::title).containsExactly("Second");
+        assertThat(controller.listNotes(1, 1).items()).extracting(Note::title).containsExactly("Second");
     }
 
     @Test
