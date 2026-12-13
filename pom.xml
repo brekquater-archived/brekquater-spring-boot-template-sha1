@@ -51,6 +51,19 @@
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
       </plugin>
+      <!-- Runs the *IT classes after the other tests, so ApiQualityIT sees the reports those wrote in this build. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-failsafe-plugin</artifactId>
+        <executions>
+          <execution>
+            <goals>
+              <goal>integration-test</goal>
+              <goal>verify</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
       <!-- Writes target/site/jacoco/jacoco.xml, which the starter reads to check coverage in the API maturity panel. -->
       <plugin>
         <groupId>org.jacoco</groupId>

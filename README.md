@@ -37,7 +37,7 @@ Input is validated with Bean Validation (`@Valid`, `@NotBlank`, `@Min`, `@Max`),
 ./mvnw verify
 ```
 
-This runs the tests and writes the JaCoCo coverage report. After it, the panel also shows line and branch coverage and the test results, because the starter reads the files your build writes. The tests include `ApiQualityTest`, which fails when a change adds a finding from the starter, so the API's design stays clean in CI. It leaves out `BQ-SEC-009`, `BQ-DES-026` and `BQ-ARC-002` until you add a rate limit, an `Idempotency-Key` and an architecture test. It also leaves out `BQ-TST-003`, which reads the previous build's test report.
+This runs the tests and writes the JaCoCo coverage report. After it, the panel also shows line and branch coverage and the test results, because the starter reads the files your build writes. The tests include `ApiQualityIT`, which runs after the others (with `verify`, not `test`) and fails when a change adds a finding from the starter, so the API's design stays clean in CI. It leaves out `BQ-SEC-009`, `BQ-DES-026` and `BQ-ARC-002` until you add a rate limit, an `Idempotency-Key` and an architecture test. It also leaves out `BQ-TST-003`, which reads the previous build's test report.
 
 To see known vulnerabilities in the panel too, run [OSV-Scanner](https://google.github.io/osv-scanner/) and write its JSON report to `target/osv-scanner.json`. See [build reports](https://starter.brekquater.com/api/reports/).
 
