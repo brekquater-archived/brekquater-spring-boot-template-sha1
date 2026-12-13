@@ -24,9 +24,21 @@
   <properties>
     <java.version>17</java.version>
     <brekquater-api-starter.version>0.3.0</brekquater-api-starter.version>
+    <spring-modulith.version>2.2.0</spring-modulith.version>
     <jacoco.version>0.8.16</jacoco.version>
   </properties>
 
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>org.springframework.modulith</groupId>
+        <artifactId>spring-modulith-bom</artifactId>
+        <version>${spring-modulith.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
   <dependencies>
     <!-- Brings Spring MVC, springdoc-openapi with Swagger UI, and the API maturity panel. -->
     <dependency>
@@ -43,6 +55,12 @@
       <artifactId>spring-boot-starter-test</artifactId>
       <scope>test</scope>
     </dependency>
+    <!-- For ModularityTests; test scope, so it adds nothing to the running service. -->
+    <dependency>
+      <groupId>org.springframework.modulith</groupId>
+      <artifactId>spring-modulith-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 
   <build>
@@ -51,16 +69,30 @@
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
       </plugin>
-      <!-- Runs the *IT classes after the other tests, so ApiQualityIT sees the reports those wrote in this build. -->
+      <!-- ApiQualityTest runs last, so that it sees the reports the other tests wrote in this build. -->
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-failsafe-plugin</artifactId>
+        <artifactId>maven-surefire-plugin</artifactId>
         <executions>
           <execution>
+            <id>default-test</id>
+            <configuration>
+              <excludes>
+                <exclude>**/ApiQualityTest.java</exclude>
+              </excludes>
+            </configuration>
+          </execution>
+          <execution>
+            <id>api-quality</id>
+            <phase>integration-test</phase>
             <goals>
-              <goal>integration-test</goal>
-              <goal>verify</goal>
+              <goal>test</goal>
             </goals>
+            <configuration>
+              <includes>
+                <include>**/ApiQualityTest.java</include>
+              </includes>
+            </configuration>
           </execution>
         </executions>
       </plugin>
