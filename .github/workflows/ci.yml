@@ -33,3 +33,10 @@ jobs:
           java-version: ${{ matrix.java }}
           cache: maven
       - run: ./mvnw --batch-mode --no-transfer-progress verify
+      # The same rules on the document the tests saved, printed once per rule with its fix.
+      - name: Brekquater API check
+        if: matrix.java == 25
+        uses: brekquater/brekquater-api-spring-boot-starter@424fc2ead4a54a3dbeb5dd8620949f75e8c61ed1 # v0.4.0
+        with:
+          document: target/openapi.json
+          fail-on: MINOR
