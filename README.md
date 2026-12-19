@@ -43,6 +43,8 @@ Input is validated with Bean Validation (`@Valid`, `@NotBlank`, `@Min`, `@Max`),
 
 ## Build and test
 
+CI also runs the [Brekquater API check](https://github.com/marketplace/actions/brekquater-api-check) on the OpenAPI document that `ApiQualityTest` saves to `target/openapi.json`.
+
 ```bash
 ./mvnw verify
 ```
